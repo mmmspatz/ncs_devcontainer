@@ -1,0 +1,48 @@
+// Copyright (c) 2026 LeafLabs, LLC
+// SPDX-License-Identifier: MIT
+{
+    "name": "nRF Connect SDK Dev Container",
+
+    "build": {
+        "dockerfile": "Dockerfile",
+    },
+    "remoteUser": "user",
+    "containerUser": "user",
+
+    "updateRemoteUserUID": true,
+
+    // Mount workspace inside the west workspace created in the Dockerfile
+    "workspaceMount": "source=${localWorkspaceFolder},target=/home/user/west_workspace/${localWorkspaceFolderBasename},type=bind,consistency=cached",
+    "workspaceFolder": "/home/user/west_workspace/${localWorkspaceFolderBasename}",
+
+    "postCreateCommand": ".devcontainer/post_create.sh",
+
+    // Expose host USB devices (attached J-Link / DK onboard SEGGER) and bind-mount
+    // the host udev runtime so libudev inside the container can resolve probes.
+    // Without these, `west flash` / `west debug` cannot see hardware.
+    // Note: the Linux host must have permission on /dev/bus/usb/* for the probe
+    // (typically granted by SEGGER's udev rules — see Readme.md).
+    "runArgs": [
+        "--device=/dev/bus/usb"
+    ],
+    // Set NRF_DEVCONTAINER_EXTRA_MOUNT_SRC to expose a host dir at
+    // /home/user/extra (handy for external test harnesses / CI). Defaults
+    // to /dev/null so the container still starts when unset.
+    "mounts": [
+        "source=/run/udev,target=/run/udev,type=bind,readonly",
+        "source=${localEnv:NRF_DEVCONTAINER_EXTRA_MOUNT_SRC:/dev/null},target=/home/user/extra,type=bind,consistency=cached"
+    ],
+
+    // Auto-install extensions
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.cpptools",
+                "ms-python.python",
+                "nordic-semiconductor.nrf-connect",
+                "marus25.cortex-debug"
+            ]
+        }
+    }
+
+}
